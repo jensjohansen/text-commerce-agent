@@ -1,0 +1,51 @@
+// Prisma schema for TextCommerce Agent Kit
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  price       Float
+  category    String
+  description String
+  available   Boolean  @default(true)
+  rating      Float?   @default(4.0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([available])
+  @@index([rating])
+}
+
+model Order {
+  id          String   @id @default(cuid())
+  sessionId   String
+  items       String   // JSON string of CartItem[]
+  total       Float
+  status      String   @default("pending") // pending, confirmed, shipped, delivered, cancelled
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([sessionId])
+  @@index([status])
+}
+
+model ChatMessage {
+  id          String   @id @default(cuid())
+  sessionId   String
+  role        String   // user, assistant
+  content     String
+  type        String   @default("text") // text, product_card, order_confirmation, error
+  metadata    String?  // JSON string
+  createdAt   DateTime @default(now())
+
+  @@index([sessionId])
+  @@index([createdAt])
+}

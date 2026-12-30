@@ -19,7 +19,7 @@ A demo project mirroring text-based commerce architectures — a shopper agent t
 │                    Next.js + Tailwind UI                 │
 │                   (Chat Interface)                       │
 └────────────────────────┬────────────────────────────────┘
-                         │ HTTP/WebSocket
+                          │ HTTP/WebSocket
 ┌────────────────────────▼────────────────────────────────┐
 │              Express.js API Server                       │
 │          (Agent Routing & State Management)              │
@@ -27,12 +27,40 @@ A demo project mirroring text-based commerce architectures — a shopper agent t
 │  Shopper Agent   │  Checkout Agent  │   MCP Server      │
 │  (Search, Recs)  │ (Playwright)     │  (Tool Exposure)  │
 └──────────────────┴──────────────────┴───────────────────┘
-                         │
+                          │
 ┌────────────────────────▼────────────────────────────────┐
 │              PostgreSQL + Redis                           │
 │         (Product Catalog, Sessions, Cache)               │
 └─────────────────────────────────────────────────────────┘
 ```
+
+## Quick Start
+
+```bash
+# 1. Start infrastructure
+docker compose up -d postgres redis
+
+# 2. Install dependencies
+npm install
+
+# 3. Set up database
+export DATABASE_URL="postgresql://postgres:postgres@localhost:5432/textcommerce"
+npx prisma migrate dev
+npx prisma db seed
+
+# 4. Run dev server (Express API + Next.js)
+npm run dev
+```
+
+Open `http://localhost:3000` for the API. The chat UI will be available at `http://localhost:3001` once L3 (MCP/UI) is built.
+
+## API Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/health` | Health check |
+| GET | `/api/products` | List all available products |
+| GET | `/api/products/search?query=...` | Search products with relevance ranking |
 
 ## What This Demonstrates
 
