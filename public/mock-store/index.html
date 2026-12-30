@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TextCommerce Demo Store</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
+    header { background: #1a1a2e; color: white; padding: 1rem 2rem; }
+    header h1 { font-size: 1.5rem; }
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; }
+    .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+    .product-card { background: white; border-radius: 8px; padding: 1.5rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s; }
+    .product-card:hover { transform: translateY(-2px); }
+    .product-card h3 { margin-bottom: 0.5rem; color: #1a1a2e; }
+    .price { color: #16c79a; font-weight: bold; font-size: 1.25rem; margin: 0.5rem 0; }
+    .description { color: #666; font-size: 0.9rem; margin-bottom: 1rem; line-height: 1.5; }
+    .rating { color: #f5a623; margin-bottom: 1rem; }
+    button { background: #1a1a2e; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 4px; cursor: pointer; font-size: 1rem; width: 100%; }
+    button:hover { background: #16213e; }
+    .cart-summary { background: white; border-radius: 8px; padding: 1.5rem; margin-top: 2rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+    .cart-summary h2 { margin-bottom: 1rem; }
+    .checkout-btn { background: #16c79a; margin-top: 1rem; }
+    .checkout-btn:hover { background: #13b38a; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TextCommerce Demo Store</h1>
+  </header>
+  <div class="container">
+    <div class="products" id="products"></div>
+    <div class="cart-summary">
+      <h2>Cart (<span id="cart-count">0</span> items)</h2>
+      <p id="cart-items">Your cart is empty</p>
+      <p><strong>Total: $<span id="cart-total">0.00</span></strong></p>
+      <button class="checkout-btn" id="checkout-btn" disabled>Proceed to Checkout</button>
+    </div>
+  </div>
+  <script>
+    const products = [
+      { id: 'p1', name: 'Wireless Headphones', price: 249.99, rating: 4.7 },
+      { id: 'p2', name: 'Mechanical Keyboard', price: 149.99, rating: 4.5 },
+      { id: 'p3', name: '4K Monitor 27"', price: 399.99, rating: 4.6 },
+      { id: 'p4', name: 'Ergonomic Chair', price: 599.99, rating: 4.4 },
+      { id: 'p5', name: 'USB-C Dock', price: 129.99, rating: 4.2 },
+    ];
+
+    let cart = [];
+
+    function renderProducts() {
+      const container = document.getElementById('products');
+      container.innerHTML = products.map(p => `
+        <div class="product-card" data-id="${p.id}">
+          <h3>${p.name}</h3>
+          <div class="rating">${'★'.repeat(Math.floor(p.rating))}${'☆'.repeat(5 - Math.floor(p.rating))} ${p.rating}</div>
+          <div class="price">$${p.price.toFixed(2)}</div>
+          <p class="description">Premium quality product for your workspace.</p>
+          <button onclick="addToCart('${p.id}')">Add to Cart</button>
+        </div>
+      `).join('');
+    }
+
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+      const existing = cart.find(i => i.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({ id: productId, name: product.name, price: product.price, qty: 1 });
+      }
+      updateCart();
+    }
+
+    function updateCart() {
+      const count = cart.reduce((sum, i) => sum + i.qty, 0);
+      const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+      document.getElementById('cart-count').textContent = count;
+      document.getElementById('cart-total').textContent = total.toFixed(2);
+      document.getElementById('cart-items').textContent = cart.length > 0
+        ? cart.map(i => `${i.name} x${i.qty}`).join(', ')
+        : 'Your cart is empty';
+      document.getElementById('checkout-btn').disabled = cart.length === 0;
+    }
+
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+      window.location.href = '/api/checkout?items=' + encodeURIComponent(JSON.stringify(cart));
+    });
+
+    renderProducts();
+  </script>
+</body>
+</html>
