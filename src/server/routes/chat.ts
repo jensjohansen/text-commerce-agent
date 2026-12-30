@@ -3,9 +3,8 @@ import { Router, Request, Response } from 'express';
 import pino from 'pino';
 import { z } from 'zod';
 import { prisma } from '../../shared/db';
-import { classifyIntent, Intent } from '../shopper/intent';
+import { classifyIntent } from '../shopper/intent';
 import { CartManager } from '../shopper/cart';
-import { createOrder } from '../shopper/orders';
 
 const logger = pino({ level: 'info' });
 const router = Router();

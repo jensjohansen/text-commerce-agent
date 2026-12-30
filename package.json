@@ -15,33 +15,40 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio"
   },
-  "keywords": ["ai", "agent", "commerce", "mcp"],
+  "keywords": [
+    "ai",
+    "agent",
+    "commerce",
+    "mcp"
+  ],
   "license": "MIT",
   "engines": {
     "node": ">=20.0.0"
   },
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.6.0",
+    "cors": "^2.8.5",
     "express": "^4.21.0",
+    "helmet": "^8.0.0",
+    "openai": "^4.70.0",
     "pg": "^8.13.0",
     "pino": "^9.5.0",
-    "zod": "^3.23.8",
-    "cors": "^2.8.5",
-    "helmet": "^8.0.0",
-    "@modelcontextprotocol/sdk": "^1.6.0",
-    "openai": "^4.70.0",
-    "playwright": "^1.49.0"
+    "playwright": "^1.49.0",
+    "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@types/express": "^5.0.0",
-    "@types/pg": "^8.11.10",
+    "@eslint/js": "^10.0.1",
     "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
     "@types/node": "^22.9.0",
+    "@types/pg": "^8.11.10",
     "@typescript-eslint/eslint-plugin": "^8.15.0",
     "@typescript-eslint/parser": "^8.15.0",
     "eslint": "^9.15.0",
     "prisma": "^6.4.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.0",
+    "typescript-eslint": "^8.79.0",
     "vitest": "^2.1.0"
   }
 }

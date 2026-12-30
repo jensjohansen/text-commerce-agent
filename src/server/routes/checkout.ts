@@ -2,7 +2,6 @@
 import { Router, Request, Response } from 'express';
 import pino from 'pino';
 import { z } from 'zod';
-import { mockPaymentHandler } from '../checkout/mock-payment';
 
 const logger = pino({ level: 'info' });
 const router = Router();
@@ -37,11 +36,8 @@ router.post('/checkout', async (req: Request, res: Response) => {
     const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
     const orderId = `ORD-${Date.now().toString(36).toUpperCase()}`;
 
-    // Process mock payment
-    const paymentResult = mockPaymentHandler(
-      { body: { orderId, items, total, customer } } as unknown as Request,
-      { json: (data) => data } as unknown as Response
-    );
+    // Process mock payment (validation only in demo)
+    const orderId = `ORD-${Date.now().toString(36).toUpperCase()}`;
 
     const response = `Checkout completed!\n\nOrder: ${orderId}\nTotal: $${total.toFixed(2)}\nItems: ${items.map((i) => `${i.name} x${i.qty}`).join(', ')}\nConfirmation sent to ${customer.email}`;
 

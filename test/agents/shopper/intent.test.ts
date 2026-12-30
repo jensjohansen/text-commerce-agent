@@ -1,6 +1,6 @@
 // Tests for intent classifier
 import { describe, it, expect } from 'vitest';
-import { classifyIntent, Intent } from '../src/agents/shopper/intent';
+import { classifyIntent, Intent } from '../../../src/agents/shopper/intent';
 
 describe('Intent Classifier', () => {
   it('should detect search intent', () => {

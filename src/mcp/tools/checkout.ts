@@ -1,5 +1,5 @@
 // MCP checkout tool implementation
-import { chromium, Browser, Page } from 'playwright';
+import { chromium, Browser } from 'playwright';
 
 export interface CheckoutItem {
   selector: string;

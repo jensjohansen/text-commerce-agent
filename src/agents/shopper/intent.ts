@@ -1,5 +1,4 @@
 // Intent classifier for shopper agent
-import { z } from 'zod';
 
 export type Intent = 'search' | 'buy' | 'compare' | 'order_status';
 
@@ -10,18 +9,11 @@ export interface IntentResult {
 }
 
 const intents = {
-  search: /(?:find|search|look for|show me|recommend|suggest|browse)/i,
-  buy: /(?:buy|purchase|order|get me|grab|take|checkout)/i,
-  compare: /(?:compare|vs|versus|difference|better|which is)/i,
-  order_status: /(?:status|track|where is|order #|shipping|delivery|tracking)/i,
-} as const;
-
-const entitySchema = z.object({
-  product: z.string().optional(),
-  category: z.string().optional(),
-  priceRange: z.object({ min: z.number().optional(), max: z.number().optional() }).optional(),
-  orderId: z.string().optional(),
-});
+    search: /(?:find|search|look for|show me|recommend|suggest|browse)/i,
+    buy: /(?:^|\s)(?:buy|purchase|get me|grab|take)\b/i,
+    compare: /(?:compare|vs|versus|difference|better|which is)/i,
+    order_status: /(?:status|track|where is|order #|shipping|delivery|tracking)/i,
+  } as const;
 
 export function classifyIntent(message: string): IntentResult {
   const scores: Record<Intent, number> = {
@@ -40,8 +32,8 @@ export function classifyIntent(message: string): IntentResult {
   // Extract entities
   const entities: Record<string, string> = {};
   
-  // Extract product name (first capitalized phrase or noun phrase)
-  const productMatch = message.match(/(?:find|search|look for|buy|purchase|order)\s+(.+?)(?:\s+for\s|$|,|\?)/i);
+  // Extract product name — strip common filler words from capture
+  const productMatch = message.match(/(?:find|search|look for|buy|purchase|get me|grab|take)\s+(?:me\s+)?(?:some\s+)?(.+?)(?:\s+for\s|$|,|\?)/i);
   if (productMatch) {
     entities.product = productMatch[1].trim();
   }
