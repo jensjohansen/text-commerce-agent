@@ -8,6 +8,8 @@
 
 This plan tracks the phased implementation of TextCommerce Agent Kit from project initialization through final documentation. Each milestone has clear deliverables and acceptance criteria.
 
+The plan is organized into **4 parallel lanes** executed by an Agent Manager supervisor + lane team. Lanes run concurrently where dependencies allow, with explicit file-based contracts between them. See **Section 3** for the lane structure.
+
 ## 2. Milestones
 
 ### Milestone 0: Project Initialization
@@ -147,7 +149,7 @@ This plan tracks the phased implementation of TextCommerce Agent Kit from projec
 | 6.1 | Unit tests for Shopper Agent (intent, search, cart, order) | Not started |
 | 6.2 | Unit tests for Checkout Agent (playwright flow) | Not started |
 | 6.3 | Unit tests for MCP Server (tool discovery, invocation) | Not started |
-| 6.4 | Integration test: chat → agent → response | Not started |
+| 6.4 | Integration test: chat agent response | Not started |
 | 6.5 | README cleanup — add demo walkthrough, screenshots | Not started |
 | 6.6 | Code review pass — clean up TODOs, console.log, unused imports | Not started |
 
@@ -159,7 +161,86 @@ This plan tracks the phased implementation of TextCommerce Agent Kit from projec
 - AC-3: Demo walkthrough included
 - AC-4: Clean clone runs without errors
 
-## 3. Complexity & Risk Assessment
+## 3. Lane Structure and Parallelization
+
+The implementation plan is organized into 4 parallel lanes. Lanes run concurrently where possible, with explicit file-based dependencies between them.
+
+### 3.1 Lane Assignments
+
+| Lane | Milestones | Domain |
+|------|-----------|--------|
+| **L0: Backend and Infra** | M0 (init), M1 (catalog) | Project setup, Express, PostgreSQL, product catalog API |
+| **L1: Shopper Agent** | M2 (shopper agent) | NLU, intent detection, cart, order creation, chat API |
+| **L2: Checkout Agent** | M3 (checkout agent) | Playwright mock store, checkout flow, chat integration |
+| **L3: MCP and UI** | M4 (MCP), M5 (UI), M6 (test+polish) | MCP server, Next.js chat UI, integration tests, docs |
+
+### 3.2 Dependency Graph
+
+```mermaid
+graph LR
+    L0 --> L1
+    L0 --> L2
+    L1 --> L3
+    L2 --> L3
+```
+
+- **L0** starts first — all lanes depend on its output (project structure, config, shared types)
+- **L1** and **L2** start in parallel after L0 completes — they have independent code paths
+- **L3** starts after L1 and L2 complete — MCP server wraps both agents, UI calls both APIs
+
+### 3.3 Concurrency Plan
+
+| Phase | Concurrent Lanes | Model Assignment |
+|-------|-----------------|-----------------|
+| Phase 1 (L0) | 1 lane | Local Qwen3.6 (lightweight: project setup, express config) |
+| Phase 2 (L1+L2) | 2 lanes in parallel | L1 remote Qwen Coder (agent logic is heavy reasoning), L2 remote ACE Step (Playwright code gen) |
+| Phase 3 (L3) | 1 lane (sequential) | L3 split: M4 remote Qwen Coder (MCP protocol), M5+M6 local Qwen3.6 (UI is simpler) |
+
+### 3.4 State Contract — File-Level Dependencies
+
+| Lane | Reads (inputs from other lanes) | Writes (outputs and deliverables) |
+|------|--------------------------------|-----------------------------------|
+| **L0** | None (starts from scratch) | `package.json`, `tsconfig.json`, `.gitignore`, `LICENSE`, `src/server/index.ts`, `src/shared/types.ts`, `src/server/routes/` structure, `docker-compose.yml` (postgres+redis), `README.md` |
+| **L1** | L0 output: `src/shared/types.ts`, `package.json` | `src/agents/shopper/`, `src/server/routes/chat.ts`, `prisma/schema.prisma`, `prisma/seed.ts`, `src/agents/shopper/intent.ts`, `src/agents/shopper/cart.ts`, `src/agents/shopper/orders.ts`, `test/agents/shopper/` |
+| **L2** | L0 output: `src/shared/types.ts`, `package.json` | `src/agents/checkout/`, `src/server/routes/checkout.ts`, `public/mock-store/index.html`, `test/agents/checkout/` |
+| **L3** | L1 output: `src/agents/shopper/`, L2 output: `src/agents/checkout/` | `src/mcp/`, `src/ui/` (Next.js app), `test/integration/`, `test/mcp/`, `README.md` (updated), `docs/screenshots/` |
+
+### 3.5 Lane-Level Verification Criteria
+
+Each lane verifies its own work before reporting completion. Evidence format is specified per lane.
+
+| Lane | Quality Criteria | Evidence Format |
+|------|-----------------|-----------------|
+| **L0** | `npm run dev` starts both servers; `GET /api/health` returns 200; TypeScript compiles; `docker compose up -d postgres redis` starts infra | Commit hash + curl output from health endpoint + `npx tsc --noEmit` passing output |
+| **L1** | Intent classifier handles 4 intents correctly; cart add/remove works; order creation persists to Postgres; `npm test` passes shopper tests | Test coverage report for `src/agents/shopper/`; curl output showing POST /api/chat returns ranked products; commit hash |
+| **L2** | Playwright navigates to mock store; adds to cart; fills form; returns confirmation to chat; `npm test` passes checkout tests | Playwright test screenshot + test output; commit hash |
+| **L3** | MCP tools listed via `tools/list`; all 3 tools invocable; chat UI renders; integration tests pass; `npm test` passes all; `npm run lint` clean | MCP tools/list JSON output; `npm test --coverage` report; lint output; commit hash |
+
+### 3.6 Shared State and Evidence Logging
+
+All lanes write to shared files for supervisor tracking:
+
+| File | Purpose | Written By |
+|------|---------|-----------|
+| `runbook-evidence/l0-evidence.md` | L0 completion evidence | L0 |
+| `runbook-evidence/l1-evidence.md` | L1 completion evidence | L1 |
+| `runbook-evidence/l2-evidence.md` | L2 completion evidence | L2 |
+| `runbook-evidence/l3-evidence.md` | L3 completion evidence | L3 |
+| `runbook-state.json` | Tracks lane completion status | Supervisor |
+
+Each evidence file follows this format:
+```markdown
+# Lane Evidence: <lane-name>
+Date: <ISO-8601>
+Deliverables:
+- <file-path>: <description>
+Verification:
+- <test-command>: <pass/fail>
+- <curl-command>: <response>
+Commit: <hash>
+```
+
+## 4. Complexity and Risk Assessment
 
 | Risk | Mitigation |
 |---|---|
@@ -179,7 +260,7 @@ flowchart LR
     G --> H[Push to GitHub]
 ```
 
-## 4. Progress Tracking
+## 5. Progress Tracking
 
 Track progress by updating the "Status" column above as each task completes.
 
