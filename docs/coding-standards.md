@@ -40,43 +40,51 @@ Follow [TS Style Guide](https://typescript-eslint.io/linting/) with the followin
 
 ### 2.2 File Structure
 
-```
-text-commerce-agent/
-├── src/
-│   ├── server/
-│   │   ├── index.ts              # Express app entry point
-│   │   ├── routes/               # Route handlers by domain
-│   │   │   ├── chat.ts           # POST /api/chat
-│   │   │   ├── products.ts       # GET /api/products, search
-│   │   │   └── orders.ts         # GET /api/orders/:id
-│   │   ├── middleware/           # Express middleware
-│   │   │   ├── error.ts          # Centralized error handler
-│   │   │   └── logger.ts         # Structured logging
-│   │   └── mcp/                  # MCP server
-│   │       └── server.ts         # MCP tool definitions
-│   ├── agents/                   # Agent logic
-│   │   ├── shopper.ts            # Shopper agent (NLU, cart, orders)
-│   │   └── checkout.ts           # Checkout agent (Playwright)
-│   ├── products/                 # Product catalog
-│   │   └── catalog.ts            # Mock catalog + search
-│   ├── ui/                       # Next.js frontend
-│   │   ├── app/                  # App Router pages
-│   │   │   ├── page.tsx          # Chat UI
-│   │   │   └── globals.css       # Tailwind styles
-│   │   └── components/           # React components
-│   │       └── ChatUI.tsx        # Main chat component
-│   └── shared/
-│       └── types.ts              # Shared TypeScript types
-├── prisma/                       # Database schema
-│   └── schema.prisma
-├── tests/                        # Test files
-│   ├── agents/                   # Agent unit tests
-│   ├── server/                   # API integration tests
-│   ├── mcp/                      # MCP tool tests
-│   └── e2e/                      # Playwright E2E tests
-├── package.json
-├── tsconfig.json
-└── README.md
+```mermaid
+graph LR
+  root[text-commerce-agent/] --> src[src/]
+  root --> prisma[prisma/]
+  root --> tests[tests/]
+  root --> pkg[package.json]
+  root --> tsconfig[tsconfig.json]
+  root --> readme[README.md]
+
+  src --> server[server/]
+  src --> agents[agents/]
+  src --> products[products/]
+  src --> ui[ui/]
+  src --> shared[shared/]
+
+  server --> index[index.ts]
+  server --> routes[routes/]
+  routes --> chat[chat.ts]
+  routes --> products_route[products.ts]
+  routes --> orders[orders.ts]
+  server --> middleware[middleware/]
+  middleware --> error[error.ts]
+  middleware --> logger[logger.ts]
+  server --> mcp[mcp/]
+  mcp --> mcp_srv[server.ts]
+
+  agents --> shopper[shopper.ts]
+  agents --> checkout[checkout.ts]
+
+  products --> catalog[catalog.ts]
+
+  ui --> app[app/]
+  app --> page_tsx[page.tsx]
+  app --> globals[globals.css]
+  ui --> components[components/]
+  components --> chat_ui[ChatUI.tsx]
+
+  shared --> types[types.ts]
+
+  prisma --> schema[schema.prisma]
+
+  tests --> t_agents[agents/]
+  tests --> t_server[server/]
+  tests --> t_mcp[mcp/]
+  tests --> t_e2e[e2e/]
 ```
 
 ### 2.3 Module Conventions

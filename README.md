@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://jensjohansen.github.io/text-commerce-agent/images/tc-logo.svg" alt="TextCommerce Logo" width="120" height="120" />
+  <img src="./docs/images/tc-logo.svg" alt="TextCommerce Logo" width="120" height="120" />
 </p>
 
 [![GitHub Pages](https://img.shields.io/badge/github%20pages-live-blue?style=flat-square)](https://jensjohansen.github.io/text-commerce-agent/)
@@ -14,24 +14,31 @@ A demo project mirroring text-based commerce architectures — a shopper agent t
 
 ## Architecture
 
-```
-┌─────────────────────────────────────────────────────────┐
-│                    Next.js + Tailwind UI                 │
-│                   (Chat Interface)                       │
-└────────────────────────┬────────────────────────────────┘
-                          │ HTTP/WebSocket
-┌────────────────────────▼────────────────────────────────┐
-│              Express.js API Server                       │
-│          (Agent Routing & State Management)              │
-├──────────────────┬──────────────────┬───────────────────┤
-│  Shopper Agent   │  Checkout Agent  │   MCP Server      │
-│  (Search, Recs)  │ (Playwright)     │  (Tool Exposure)  │
-└──────────────────┴──────────────────┴───────────────────┘
-                          │
-┌────────────────────────▼────────────────────────────────┐
-│              PostgreSQL + Redis                           │
-│         (Product Catalog, Sessions, Cache)               │
-└─────────────────────────────────────────────────────────┘
+```mermaid
+graph TD
+  subgraph UI["Next.js + Tailwind UI"]
+    chatui[Chat Interface]
+  end
+
+  subgraph SERVER["Express.js API Server"]
+    routing[Agent Routing & State]
+    shopper[Shopper Agent<br/>Search, Recs]
+    checkout[Checkout Agent<br/>Playwright]
+    mcp[MCP Server<br/>Tool Exposure]
+  end
+
+  subgraph STORAGE["Data Layer"]
+    pg[PostgreSQL<br/>Product Catalog, Sessions]
+    redis[Redis<br/>Cache]
+  end
+
+  chatui -->|HTTP/WebSocket| routing
+  routing --> shopper
+  routing --> checkout
+  routing --> mcp
+  shopper --> pg
+  checkout --> pg
+  routing --> redis
 ```
 
 ## Quick Start

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://jensjohansen.github.io/text-commerce-agent/images/tc-logo.svg" alt="TextCommerce Logo" width="150" height="150" />
+  <img src="./images/tc-logo.svg" alt="TextCommerce Logo" width="150" height="150" />
 </p>
 
 # TextCommerce Agent Kit
