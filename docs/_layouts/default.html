@@ -9,12 +9,15 @@
 <body>
   <header class="header">
     <div class="header-content">
-      <h1>TextCommerce Agent Kit</h1>
+      <div class="header-brand">
+        <a href="{{ site.baseurl }}/">
+          <img src="{{ site.baseurl }}/images/tc-logo.svg" alt="TC Logo" width="40" height="40" class="header-logo">
+        </a>
+        <h1>TextCommerce Agent Kit</h1>
+      </div>
       <ul class="header-links">
-        <li><a href="{{ site.baseurl }}/">Home</a></li>
+        <li><a href="{{ site.baseurl }}/">Docs</a></li>
         <li><a href="https://github.com/jensjohansen/text-commerce-agent">GitHub</a></li>
-        <li><a href="tech-design">Tech Design</a></li>
-        <li><a href="PRD">PRD</a></li>
       </ul>
     </div>
   </header>
@@ -50,6 +53,10 @@
   <main class="main-content">
     {{ content }}
   </main>
+
+  <footer class="footer">
+    <p>Portfolio Demo — TextCommerce Agent Kit. MIT licensed. Built to demonstrate AI agent architecture and full-stack engineering.</p>
+  </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
   <script>
